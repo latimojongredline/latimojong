@@ -569,104 +569,58 @@
             </div>
         </div>
     </footer>
-    <button id="ambient-music-toggle" type="button" onclick="toggleAmbientMusic()" aria-label="Putar musik ambient" aria-pressed="false" class="fixed bottom-5 right-5 z-50 inline-flex items-center gap-2 rounded-full border border-slate-700 bg-slate-950/95 px-4 py-3 text-sm font-bold text-white shadow-xl transition hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-red-500">
+    <audio id="ambient-music-audio" src="assets/ambient-guitar.mp3" preload="none" loop></audio>
+    <button id="ambient-music-toggle" type="button" onclick="toggleAmbientMusic()" aria-label="Putar musik" aria-pressed="false" class="fixed bottom-5 right-5 z-50 inline-flex items-center gap-2 rounded-full border border-slate-700 bg-slate-950/95 px-4 py-3 text-sm font-bold text-white shadow-xl transition hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-red-500">
         <span id="ambient-music-icon" aria-hidden="true">▶</span>
         <span id="ambient-music-label-id" class="id">Putar musik</span>
         <span id="ambient-music-label-en" class="en">Play music</span>
     </button>
     <script>
-        let ambientAudioContext;
-        let ambientMusicGain;
-        let ambientMusicOscillators = [];
-        let ambientMusicChordIndex = 0;
-        let ambientMusicInterval;
-        let ambientMusicPauseTimer;
+        const ambientMusicAudio = document.getElementById('ambient-music-audio');
         let ambientMusicPlaying = false;
+        let ambientMusicError = false;
 
-        const ambientMusicChords = [
-            [130.81, 164.81, 196.00, 246.94],
-            [87.31, 130.81, 174.61, 220.00],
-            [110.00, 130.81, 164.81, 196.00],
-            [98.00, 146.83, 196.00, 220.00]
-        ];
-
-        function updateAmbientMusicButton(message) {
+        function updateAmbientMusicButton() {
             const button = document.getElementById('ambient-music-toggle');
             const isEnglish = document.body.classList.contains('lang-en');
             const idLabel = document.getElementById('ambient-music-label-id');
             const enLabel = document.getElementById('ambient-music-label-en');
 
-            if (message) {
+            if (ambientMusicError) {
                 idLabel.textContent = 'Audio gagal diputar';
                 enLabel.textContent = 'Could not play audio';
-                button.setAttribute('aria-label', isEnglish ? 'Could not play ambient music' : 'Musik ambient gagal diputar');
             } else {
                 idLabel.textContent = ambientMusicPlaying ? 'Jeda musik' : 'Putar musik';
                 enLabel.textContent = ambientMusicPlaying ? 'Pause music' : 'Play music';
-                button.setAttribute('aria-label', isEnglish
-                    ? (ambientMusicPlaying ? 'Pause ambient music' : 'Play ambient music')
-                    : (ambientMusicPlaying ? 'Jeda musik ambient' : 'Putar musik ambient'));
             }
 
+            button.setAttribute('aria-label', ambientMusicError
+                ? (isEnglish ? 'Could not play music' : 'Musik gagal diputar')
+                : (isEnglish
+                    ? (ambientMusicPlaying ? 'Pause music' : 'Play music')
+                    : (ambientMusicPlaying ? 'Jeda musik' : 'Putar musik')));
             document.getElementById('ambient-music-icon').textContent = ambientMusicPlaying ? '❚❚' : '▶';
             button.setAttribute('aria-pressed', String(ambientMusicPlaying));
         }
 
-        function createAmbientMusic() {
-            ambientAudioContext = new AudioContext();
-            ambientMusicGain = ambientAudioContext.createGain();
-            ambientMusicGain.gain.value = 0;
-            ambientMusicGain.connect(ambientAudioContext.destination);
-
-            ambientMusicOscillators = ambientMusicChords[0].map((frequency) => {
-                const oscillator = ambientAudioContext.createOscillator();
-                const voiceGain = ambientAudioContext.createGain();
-                oscillator.type = 'sine';
-                oscillator.frequency.value = frequency;
-                voiceGain.gain.value = 0.12;
-                oscillator.connect(voiceGain);
-                voiceGain.connect(ambientMusicGain);
-                oscillator.start();
-                return oscillator;
-            });
-        }
-
         async function toggleAmbientMusic() {
-            try {
-                if (!window.AudioContext) {
-                    throw new Error('Web Audio is not supported by this browser.');
-                }
-
-                if (!ambientAudioContext) {
-                    createAmbientMusic();
-                }
-
-                if (ambientMusicPlaying) {
-                    ambientMusicPlaying = false;
-                    ambientMusicGain.gain.setTargetAtTime(0, ambientAudioContext.currentTime, 0.6);
-                    clearInterval(ambientMusicInterval);
-                    clearTimeout(ambientMusicPauseTimer);
-                    ambientMusicPauseTimer = setTimeout(() => ambientAudioContext.suspend(), 2000);
-                    updateAmbientMusicButton();
-                    return;
-                }
-
-                clearTimeout(ambientMusicPauseTimer);
-                await ambientAudioContext.resume();
-                ambientMusicPlaying = true;
-                ambientMusicGain.gain.setTargetAtTime(0.045, ambientAudioContext.currentTime, 0.8);
+            if (ambientMusicPlaying) {
+                ambientMusicAudio.pause();
+                ambientMusicPlaying = false;
                 updateAmbientMusicButton();
-                ambientMusicInterval = setInterval(() => {
-                    ambientMusicChordIndex = (ambientMusicChordIndex + 1) % ambientMusicChords.length;
-                    const chord = ambientMusicChords[ambientMusicChordIndex];
-                    ambientMusicOscillators.forEach((oscillator, index) => {
-                        oscillator.frequency.setTargetAtTime(chord[index], ambientAudioContext.currentTime, 2.5);
-                    });
-                }, 10000);
+                return;
+            }
+
+            ambientMusicError = false;
+            try {
+                await ambientMusicAudio.play();
+                ambientMusicPlaying = true;
+                updateAmbientMusicButton();
             } catch (error) {
                 ambientMusicPlaying = false;
-                console.error('Unable to play ambient music:', error);
-                updateAmbientMusicButton(error);
+                ambientMusicError = true;
+                console.error('Unable to play uploaded music:', error);
+                updateAmbientMusicButton();
             }
         }
 
