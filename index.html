@@ -569,12 +569,113 @@
             </div>
         </div>
     </footer>
+    <button id="ambient-music-toggle" type="button" onclick="toggleAmbientMusic()" aria-label="Putar musik ambient" aria-pressed="false" class="fixed bottom-5 right-5 z-50 inline-flex items-center gap-2 rounded-full border border-slate-700 bg-slate-950/95 px-4 py-3 text-sm font-bold text-white shadow-xl transition hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-red-500">
+        <span id="ambient-music-icon" aria-hidden="true">▶</span>
+        <span id="ambient-music-label-id" class="id">Putar musik</span>
+        <span id="ambient-music-label-en" class="en">Play music</span>
+    </button>
     <script>
+        let ambientAudioContext;
+        let ambientMusicGain;
+        let ambientMusicOscillators = [];
+        let ambientMusicChordIndex = 0;
+        let ambientMusicInterval;
+        let ambientMusicPauseTimer;
+        let ambientMusicPlaying = false;
+
+        const ambientMusicChords = [
+            [130.81, 164.81, 196.00, 246.94],
+            [87.31, 130.81, 174.61, 220.00],
+            [110.00, 130.81, 164.81, 196.00],
+            [98.00, 146.83, 196.00, 220.00]
+        ];
+
+        function updateAmbientMusicButton(message) {
+            const button = document.getElementById('ambient-music-toggle');
+            const isEnglish = document.body.classList.contains('lang-en');
+            const idLabel = document.getElementById('ambient-music-label-id');
+            const enLabel = document.getElementById('ambient-music-label-en');
+
+            if (message) {
+                idLabel.textContent = 'Audio gagal diputar';
+                enLabel.textContent = 'Could not play audio';
+                button.setAttribute('aria-label', isEnglish ? 'Could not play ambient music' : 'Musik ambient gagal diputar');
+            } else {
+                idLabel.textContent = ambientMusicPlaying ? 'Jeda musik' : 'Putar musik';
+                enLabel.textContent = ambientMusicPlaying ? 'Pause music' : 'Play music';
+                button.setAttribute('aria-label', isEnglish
+                    ? (ambientMusicPlaying ? 'Pause ambient music' : 'Play ambient music')
+                    : (ambientMusicPlaying ? 'Jeda musik ambient' : 'Putar musik ambient'));
+            }
+
+            document.getElementById('ambient-music-icon').textContent = ambientMusicPlaying ? '❚❚' : '▶';
+            button.setAttribute('aria-pressed', String(ambientMusicPlaying));
+        }
+
+        function createAmbientMusic() {
+            ambientAudioContext = new AudioContext();
+            ambientMusicGain = ambientAudioContext.createGain();
+            ambientMusicGain.gain.value = 0;
+            ambientMusicGain.connect(ambientAudioContext.destination);
+
+            ambientMusicOscillators = ambientMusicChords[0].map((frequency) => {
+                const oscillator = ambientAudioContext.createOscillator();
+                const voiceGain = ambientAudioContext.createGain();
+                oscillator.type = 'sine';
+                oscillator.frequency.value = frequency;
+                voiceGain.gain.value = 0.12;
+                oscillator.connect(voiceGain);
+                voiceGain.connect(ambientMusicGain);
+                oscillator.start();
+                return oscillator;
+            });
+        }
+
+        async function toggleAmbientMusic() {
+            try {
+                if (!window.AudioContext) {
+                    throw new Error('Web Audio is not supported by this browser.');
+                }
+
+                if (!ambientAudioContext) {
+                    createAmbientMusic();
+                }
+
+                if (ambientMusicPlaying) {
+                    ambientMusicPlaying = false;
+                    ambientMusicGain.gain.setTargetAtTime(0, ambientAudioContext.currentTime, 0.6);
+                    clearInterval(ambientMusicInterval);
+                    clearTimeout(ambientMusicPauseTimer);
+                    ambientMusicPauseTimer = setTimeout(() => ambientAudioContext.suspend(), 2000);
+                    updateAmbientMusicButton();
+                    return;
+                }
+
+                clearTimeout(ambientMusicPauseTimer);
+                await ambientAudioContext.resume();
+                ambientMusicPlaying = true;
+                ambientMusicGain.gain.setTargetAtTime(0.045, ambientAudioContext.currentTime, 0.8);
+                updateAmbientMusicButton();
+                ambientMusicInterval = setInterval(() => {
+                    ambientMusicChordIndex = (ambientMusicChordIndex + 1) % ambientMusicChords.length;
+                    const chord = ambientMusicChords[ambientMusicChordIndex];
+                    ambientMusicOscillators.forEach((oscillator, index) => {
+                        oscillator.frequency.setTargetAtTime(chord[index], ambientAudioContext.currentTime, 2.5);
+                    });
+                }, 10000);
+            } catch (error) {
+                ambientMusicPlaying = false;
+                console.error('Unable to play ambient music:', error);
+                updateAmbientMusicButton(error);
+            }
+        }
+
         function setLang(lang) {
             const isEnglish = lang === 'en';
             document.body.classList.toggle('lang-en', isEnglish);
             document.body.classList.toggle('lang-id', !isEnglish);
             document.documentElement.lang = isEnglish ? 'en' : 'id';
+            updateAmbientMusicButton();
 
             document.querySelectorAll('#btn-id, #btn-en').forEach((button) => {
                 const active = button.id === `btn-${lang}`;
