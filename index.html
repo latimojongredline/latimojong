@@ -624,11 +624,154 @@
             }
         }
 
+        const englishItineraryCards = {
+            karangan: [
+                {
+                    day: 'Day 1 (Friday)',
+                    location: '📍 Overnight: Karangan Basecamp (1,450 MASL)',
+                    title: 'Makassar – Baraka – Karangan Basecamp',
+                    items: [
+                        ['09.00 WITA:', 'Pick up participants at Sultan Hasanuddin Airport (UPG) or Makassar hotels.'],
+                        ['10.00 – 17.00 WITA:', 'Drive via the Parepare – Enrekang coastal route to Baraka (about 7 hours, with lunch during the journey).'],
+                        ['17.30 – 19.00 WITA:', 'Continue by local 4WD/off-road vehicle to Karangan Village (about 1.5 hours).'],
+                        ['19.30 WITA:', 'Arrive at Karangan Basecamp, have dinner, repack supplies, and rest.']
+                    ]
+                },
+                {
+                    day: 'Day 2 (Saturday)',
+                    location: '⛺ Overnight: Camp Post 5 Soloh Tama',
+                    title: 'Karangan Basecamp – Posts 1–4 – Camp Post 5',
+                    items: [
+                        ['07.00 – 08.30 WITA:', 'Breakfast at basecamp, register for SIMAKSI, warm up, and hold a short prayer.'],
+                        ['09.00 – 12.30 WITA:', 'Begin trekking through local coffee plantations to Posts 1 and 2 (Sungai Buntu Kaciling, with hot lunch prepared by the team), then climb toward Post 3.'],
+                        ['13.30 – 16.30 WITA:', 'Enter the moss forest via Post 4 and arrive at Camp Post 5 (Soloh Tama).'],
+                        ['17.00 – 20.00 WITA:', 'Set up tents, rest with hot tea/coffee, have dinner, and prepare for the summit ascent.']
+                    ]
+                },
+                {
+                    day: 'Day 3 (Sunday) • Summit Day',
+                    location: '🏁 Finish: Makassar',
+                    title: 'Rante Mario Summit (3,478 MASL) – Basecamp – Makassar',
+                    items: [
+                        ['02.00 – 06.30 WITA:', 'Have a light breakfast and hot drink, then begin the summit push via Posts 6 and 7 to reach Rante Mario Peak (3,478 MASL), the roof of Sulawesi.'],
+                        ['07.00 – 08.30 WITA:', 'Take summit photos and enjoy the sea-of-clouds view before descending to Camp Post 5.'],
+                        ['10.00 – 16.30 WITA:', 'Have lunch and pack at Post 5, then descend to Karangan Basecamp.'],
+                        ['18.00 WITA:', 'Clean up at basecamp and return to Makassar (arrival around dawn).']
+                    ]
+                }
+            ],
+            traverse: [
+                {
+                    day: 'Day 1 (Thursday)',
+                    location: '📍 Overnight: Angin-Angin Basecamp',
+                    title: 'Makassar – Baraka – Angin-Angin Basecamp',
+                    items: [
+                        ['09.00 – 17.30 WITA:', 'Pick up in Makassar and drive to Baraka, Enrekang, for about 7–8 hours.'],
+                        ['17.30 – 18.30 WITA:', 'Continue by local vehicle to the Angin-Angin trailhead (about 1 hour).'],
+                        ['19.00 WITA:', 'Have dinner, receive a briefing for the five-peak route from the specialist guide, and rest.']
+                    ]
+                },
+                {
+                    day: 'Day 2 (Friday) • First Peak',
+                    location: '⛺ Overnight: Camp 5, Angin-Angin Route',
+                    title: 'Angin-Angin – Pentialloan Peak (2,699 MASL) – Camp 5',
+                    items: [
+                        ['08.00 – 12.00 WITA:', 'Start trekking from Angin-Angin through tropical mountain forest to Post 2 (lunch).'],
+                        ['13.30 WITA:', 'Reach the first peak, Pentialloan Peak (2,699 MASL).'],
+                        ['17.30 WITA:', 'Arrive at Camp 5, set up tents, have a hot dinner, and rest.']
+                    ]
+                },
+                {
+                    day: 'Day 3 (Saturday) • Traverse Four Main Peaks',
+                    location: '⛺ Overnight: High Camp',
+                    title: 'Pokapinjan – Tillok – Tinabang – Rante Mario Peak (3,478 MASL)',
+                    items: [
+                        ['07.30 WITA:', 'Follow the savanna ridgeline and moss forest to the second peak, Pokapinjan Peak (2,970 MASL).'],
+                        ['Midday:', 'Continue to the third peak, Tillok Peak (3,037 MASL), and the fourth peak, Tinabang Peak (3,220 MASL).'],
+                        ['16.30 WITA:', 'Reach the fifth and highest peak, Rante Mario Peak (3,478 MASL), enjoy golden sunset views, then descend slightly to High Camp.']
+                    ]
+                },
+                {
+                    day: 'Day 4 (Sunday)',
+                    location: '🏁 Finish: Makassar',
+                    title: 'Descend Via the Karangan Route – Makassar',
+                    items: [
+                        ['09.00 WITA:', 'Begin descending via the classic Karangan trail (Posts 7–5, with lunch).'],
+                        ['17.00 WITA:', 'Arrive at Karangan Basecamp, clean up, and receive trip documentation.'],
+                        ['19.00 WITA:', 'Return to Makassar.']
+                    ]
+                }
+            ],
+            toraja: [
+                {
+                    day: 'Toraja Day 1 (Afternoon / Evening)',
+                    location: '🏨 Overnight: Rantepao Hotel, Tana Toraja',
+                    title: 'Descend from Basecamp – Clean Up – Travel to Tana Toraja',
+                    items: [
+                        ['Afternoon (around 17.00 WITA):', 'Return to basecamp after descending, rest briefly, shower, clean up, and organize belongings.'],
+                        ['Evening:', 'Depart from Enrekang Basecamp for Rantepao, Tana Toraja (about 2.5–3 hours by road).'],
+                        ['Night:', 'Arrive in Rantepao, have dinner, and check in at the hotel to rest.']
+                    ]
+                },
+                {
+                    day: 'Toraja Day 2 (Morning – Evening)',
+                    location: '🏁 Evening: Return Journey to Makassar',
+                    title: 'Bori – Baby Grave – Bolu Market – Londa – Stone Grave – Kete Kesu – Makassar',
+                    items: [
+                        ['Morning (07.30 WITA):', 'Breakfast and check out, then visit the Bori Kalimbuang megalithic site and the sacred baby grave at Passiliran Kambira.'],
+                        ['Late morning (10.30 WITA):', 'Visit Bolu Market, followed by Londa natural cave and cliff graves, and the Stone Grave site.'],
+                        ['Noon – Afternoon (13.00 WITA):', 'Have lunch, explore Kete Kesu traditional village and Tongkonan houses, and shop for Toraja coffee, weaving, and souvenirs.'],
+                        ['Night (around 19.00 / 20.00 WITA):', 'Have dinner, then travel back to Makassar Airport or hotel (about 8 hours, arrival after midnight).']
+                    ]
+                }
+            ]
+        };
+
+        let originalItineraryCards;
+
+        function renderEnglishItinerary(lang) {
+            const tabNames = ['karangan', 'traverse', 'toraja'];
+            if (!originalItineraryCards) {
+                originalItineraryCards = {};
+                tabNames.forEach((name) => {
+                    originalItineraryCards[name] = Array.from(document.querySelectorAll(`#tab-${name} > .relative.pl-7`))
+                        .map((card) => card.innerHTML);
+                });
+            }
+
+            tabNames.forEach((name) => {
+                const cards = Array.from(document.querySelectorAll(`#tab-${name} > .relative.pl-7`));
+                cards.forEach((card, index) => {
+                    if (lang !== 'en') {
+                        card.innerHTML = originalItineraryCards[name][index];
+                        return;
+                    }
+
+                    const itinerary = englishItineraryCards[name][index];
+                    if (!itinerary) return;
+                    const inner = card.querySelector(':scope > div');
+                    if (!inner) return;
+                    const spans = inner.querySelectorAll(':scope > div > span');
+                    if (spans[0]) spans[0].textContent = itinerary.day;
+                    if (spans[1]) spans[1].textContent = itinerary.location;
+                    const heading = inner.querySelector(':scope > h3');
+                    if (heading) heading.textContent = itinerary.title;
+                    const listItems = inner.querySelectorAll(':scope > ul > li');
+                    itinerary.items.forEach((item, itemIndex) => {
+                        if (listItems[itemIndex]) {
+                            listItems[itemIndex].innerHTML = `<strong class="text-white">${item[0]}</strong> ${item[1]}`;
+                        }
+                    });
+                });
+            });
+        }
+
         function setLang(lang) {
             const isEnglish = lang === 'en';
             document.body.classList.toggle('lang-en', isEnglish);
             document.body.classList.toggle('lang-id', !isEnglish);
             document.documentElement.lang = isEnglish ? 'en' : 'id';
+            renderEnglishItinerary(lang);
             updateAmbientMusicButton();
 
             document.querySelectorAll('#btn-id, #btn-en').forEach((button) => {
